@@ -25,13 +25,23 @@ CREATE TABLE users (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Demo account for testing: demo@tokenturnstile.dev / demo1234
--- System Admin oversees every department, so department_id stays NULL.
-INSERT INTO users (email, password_hash, name, role, department_id)
-VALUES (
-    'demo@tokenturnstile.dev',
-    crypt('demo1234', gen_salt('bf')),
-    'Gagan Malhotra',
-    'System Admin',
-    NULL
-);
+-- Demo account for testing:
+-- The seed script supplies app.demo_admin_password from its environment.
+DO $$
+DECLARE
+    demo_password TEXT := current_setting('app.demo_admin_password', true);
+BEGIN
+    IF demo_password IS NULL OR demo_password = '' THEN
+        RAISE EXCEPTION 'Set app.demo_admin_password before creating the demo admin';
+    END IF;
+
+    INSERT INTO users (email, password_hash, name, role, department_id)
+    VALUES (
+        'demo@tokenturnstile.dev',
+        crypt(demo_password, gen_salt('bf')),
+        'Gagan Malhotra',
+        'System Admin',
+        NULL
+    );
+END
+$$;

@@ -7,7 +7,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node db/seed.js",
+    "bootstrap:neon": "node scripts/bootstrapNeon.js",
     "test": "node --test",
+    "test:neon": "node --test tests/neon-connect.test.js",
     "concurrency-test": "node scripts/concurrencyTest.js",
     "benchmark": "node scripts/benchmarkRateCheck.js"
   },

@@ -1,5 +1,9 @@
 const { Client } = require('pg');
 const { EventEmitter } = require('events');
+require('../config/loadEnv');
+const { getDirectDatabaseUrl, assertProductionDatabaseUrls } = require('../config/databaseUrls');
+
+assertProductionDatabaseUrls();
 
 // A single long-lived, dedicated connection (NOT from the pool — LISTEN
 // is a session-level command, so it needs a connection that stays open
@@ -11,13 +15,26 @@ emitter.setMaxListeners(0); // unbounded — one listener per connected SSE clie
 let listenerClient = null;
 
 async function startListening() {
-  listenerClient = new Client({
-    host: process.env.PGHOST || 'localhost',
-    port: process.env.PGPORT || 5432,
-    database: process.env.PGDATABASE || 'ai_governor',
-    user: process.env.PGUSER || 'postgres',
-    password: process.env.PGPASSWORD || 'postgres',
-  });
+  let connectionConfig;
+  const directDatabaseUrl = getDirectDatabaseUrl();
+  if (directDatabaseUrl) {
+    if (process.env.NODE_ENV === 'production' && !process.env.DATABASE_URL) {
+      throw new Error('DATABASE_URL is required for PostgreSQL LISTEN/NOTIFY in production');
+    }
+    connectionConfig = { connectionString: directDatabaseUrl };
+  } else {
+    if (!process.env.PGHOST) {
+      throw new Error('Set DATABASE_URL (direct) or configure PGHOST for local PostgreSQL LISTEN/NOTIFY');
+    }
+    connectionConfig = {
+      host: process.env.PGHOST,
+      port: process.env.PGPORT || 5432,
+      database: process.env.PGDATABASE,
+      user: process.env.PGUSER,
+      password: process.env.PGPASSWORD,
+    };
+  }
+  listenerClient = new Client(connectionConfig);
 
   await listenerClient.connect();
   await listenerClient.query('LISTEN gateway_events');

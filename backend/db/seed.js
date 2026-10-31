@@ -1,7 +1,7 @@
 // Seeds departments, api keys, daily partitions, and several days of
 // simulated historical request logs -- enough volume that partition
 // pruning is actually visible in EXPLAIN ANALYZE rather than trivial.
-require('dotenv').config();
+require('../src/config/loadEnv');
 const crypto = require('crypto');
 const pool = require('../src/config/db');
 
@@ -16,6 +16,13 @@ function hashKey(rawKey) {
 async function run() {
   const client = await pool.connect();
   try {
+    if (!process.env.DEMO_ADMIN_PASSWORD) {
+      throw new Error('DEMO_ADMIN_PASSWORD must be configured before running the destructive seed');
+    }
+    if (!process.env.RLS_APP_PASSWORD) {
+      throw new Error('RLS_APP_PASSWORD must be configured before running the destructive seed');
+    }
+
     console.log('Loading schema...');
     const fs = require('fs');
     const path = require('path');
@@ -27,10 +34,12 @@ async function run() {
     await client.query(schemaSql);
     await client.query(maintSql);
     console.log('Applying Row-Level Security policies...');
+    await client.query("SELECT set_config('app.rls_app_password', $1, false)", [process.env.RLS_APP_PASSWORD]);
     await client.query(rlsSql);
     console.log('Setting up LISTEN/NOTIFY real-time triggers...');
     await client.query(notifySql);
-    console.log('Creating users table + demo login (demo@tokenturnstile.dev / demo1234)...');
+    console.log('Creating users table and demo admin...');
+    await client.query("SELECT set_config('app.demo_admin_password', $1, false)", [process.env.DEMO_ADMIN_PASSWORD]);
     await client.query(authSql);
 
     console.log('Creating partitions...');

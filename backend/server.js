@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('./src/config/loadEnv');
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
@@ -30,7 +30,7 @@ async function start() {
   await loadTierLimiters();
   await startListening();
   app.listen(PORT, () => {
-    console.log(`TokenTurnstile listening on http://localhost:${PORT}`);
+    console.log(`TokenTurnstile listening on port ${PORT}`);
   });
 }
 

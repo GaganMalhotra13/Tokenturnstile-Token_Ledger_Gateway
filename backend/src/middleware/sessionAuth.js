@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'demo-only-secret-change-me';
+const JWT_SECRET = require('../config/jwtSecret');
 
 function requireAuth(req, res, next) {
   const authHeader = req.header('Authorization') || '';

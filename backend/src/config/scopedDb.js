@@ -1,5 +1,8 @@
-require('dotenv').config();
+require('./loadEnv');
 const { Pool } = require('pg');
+const { getPooledDatabaseUrl, assertProductionDatabaseUrls } = require('./databaseUrls');
+
+assertProductionDatabaseUrls();
 
 // A deliberately unprivileged connection pool. Unlike src/config/db.js
 // (which connects as the table-owning/superuser account so the gateway
@@ -7,15 +10,31 @@ const { Pool } = require('pg');
 // a role with SELECT-only grants and no bypass-RLS privilege. Queries
 // run through this pool are the ones that actually get restricted by
 // the Row-Level Security policies in db/rls_policies.sql.
-const scopedPool = new Pool({
-  host: process.env.PGHOST || 'localhost',
-  port: process.env.PGPORT || 5432,
-  database: process.env.PGDATABASE || 'ai_governor',
-  user: process.env.RLS_APP_USER || 'gateway_app',
-  password: process.env.RLS_APP_PASSWORD || 'gateway_app_pw',
+const scopedPoolConfig = {
   max: 5,
   idleTimeoutMillis: 30000,
-});
+};
+
+const pooledDatabaseUrl = getPooledDatabaseUrl();
+if (pooledDatabaseUrl) {
+  if (!process.env.RLS_APP_PASSWORD) {
+    throw new Error('RLS_APP_PASSWORD is required for the gateway_app database connection');
+  }
+  const connectionUrl = new URL(pooledDatabaseUrl);
+  connectionUrl.username = process.env.RLS_APP_USER || 'gateway_app';
+  connectionUrl.password = process.env.RLS_APP_PASSWORD;
+  scopedPoolConfig.connectionString = connectionUrl.toString();
+} else {
+  if (!process.env.PGHOST) throw new Error('Set DATABASE_URL_POOLED or configure PGHOST for local PostgreSQL');
+  if (!process.env.RLS_APP_PASSWORD) throw new Error('RLS_APP_PASSWORD is required for the gateway_app database connection');
+  scopedPoolConfig.host = process.env.PGHOST;
+  scopedPoolConfig.port = process.env.PGPORT || 5432;
+  scopedPoolConfig.database = process.env.PGDATABASE;
+  scopedPoolConfig.user = process.env.RLS_APP_USER || 'gateway_app';
+  scopedPoolConfig.password = process.env.RLS_APP_PASSWORD;
+}
+
+const scopedPool = new Pool(scopedPoolConfig);
 
 scopedPool.on('error', (err) => {
   console.error('Unexpected error on idle gateway_app client', err);

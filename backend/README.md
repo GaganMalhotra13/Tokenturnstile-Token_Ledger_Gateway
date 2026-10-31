@@ -56,9 +56,10 @@ anywhere in this path.
 demo account, or via `bcryptjs` for anyone signing up through the API)
 and a `department_id` foreign key.
 
-- **The seeded demo account** (`demo@tokenturnstile.dev` / `demo1234`)
-  has `role = 'System Admin'` and `department_id = NULL` — it oversees
-  every department and gets the full multi-tab console.
+- **The seeded demo account** (`demo@tokenturnstile.dev`) has
+  `role = 'System Admin'` and `department_id = NULL` — it oversees every
+  department and gets the full multi-tab console. Its password is supplied
+  through `DEMO_ADMIN_PASSWORD` when the destructive seed is run.
 - **Every new signup** (`POST /api/v1/auth/signup`) picks one
   department to join, validates the `COMPANY_CODE`, gets `role = 'member'`,
   and — this is the interactive part — the endpoint **auto-provisions a
@@ -100,7 +101,7 @@ summary and provision keys for their own department.
 ```bash
 npm install
 cp .env.example .env        # edit with your local Postgres credentials
-# Set distinct COMPANY_CODE and ADMIN_INVITE_CODE values in .env before signup.
+# Set required database/auth values in .env; use a DEMO_ADMIN_PASSWORD for seed.
 createdb ai_governor         # or your platform's equivalent
 
 npm run seed                 # loads schema.sql + partition_maintenance.sql,
@@ -118,6 +119,47 @@ it adds the policy setting without dropping project data.
 
 The seed script prints raw demo API keys to the console — copy one for
 testing the gateway endpoint.
+
+### Neon setup without demo data
+
+The Neon production branch is configured for Postgres only. From this
+directory, pull its connection variables into the ignored `.env.local` file,
+then initialize the schema:
+
+```bash
+neon env pull --service postgres
+npm run bootstrap:neon
+npm run test:neon
+```
+
+`bootstrap:neon` is restricted to a configured Neon connection and refuses
+to run if the `public` schema already contains tables. It creates the
+application schema, RLS policies, and notification triggers in one
+transaction, but does **not** create demo users, API keys, departments, or
+sample traffic. Do not run `npm run seed` against a database with data; that
+script drops and recreates application tables.
+
+Set distinct `COMPANY_CODE` and `ADMIN_INVITE_CODE` values in your backend
+environment before enabling employee or admin signup. For Render, configure:
+
+| Variable | Purpose |
+|---|---|
+| `NODE_ENV` | Set to `production` to enforce production database configuration |
+| `DATABASE_URL` | Direct PostgreSQL connection; required by the dedicated `LISTEN`/`NOTIFY` client |
+| `DATABASE_URL_POOLED` | Pooled PostgreSQL connection for normal API/database queries |
+| `JWT_SECRET` | Secret used to sign and verify login tokens; provide a long, random value |
+| `RLS_APP_PASSWORD` | Password for the least-privileged `gateway_app` role used by the RLS demo |
+| `COMPANY_CODE` | Private employee signup code |
+| `ADMIN_INVITE_CODE` | Private admin signup code, distinct from the employee code |
+
+Render supplies `PORT`. Production startup requires both database URLs and
+`JWT_SECRET`; there are no production fallbacks to local PostgreSQL or a
+demo JWT key. The existing Neon CLI environment names
+(`DATABASE_URL` pooled and `DATABASE_URL_UNPOOLED` direct) remain supported
+for local development. The Neon integration test verifies pooled queries,
+`gateway_app` RLS scoping, direct `LISTEN`/`NOTIFY`, starts the API, signs up
+a temporary admin, checks the overview endpoint, and removes that test
+account.
 
 ## Running
 

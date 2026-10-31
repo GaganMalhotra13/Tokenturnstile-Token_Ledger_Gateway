@@ -1,0 +1,11 @@
+.neon
+.env
+.env.*
+!.env.example
+.env.local
+credentials/
+credentials.*
+*.pem
+*.key
+node_modules/
+dist/

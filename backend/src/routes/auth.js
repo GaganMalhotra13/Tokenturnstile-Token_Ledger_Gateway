@@ -5,8 +5,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const pool = require('../config/db');
 
-// Demo-only fallback secret -- set JWT_SECRET in .env for anything real.
-const JWT_SECRET = process.env.JWT_SECRET || 'demo-only-secret-change-me';
+const JWT_SECRET = require('../config/jwtSecret');
 const TOKEN_EXPIRY = '7d';
 
 function issueToken(user) {

@@ -16,9 +16,14 @@
 -- =====================================================================
 
 DO $$
+DECLARE
+   app_password TEXT := current_setting('app.rls_app_password', true);
 BEGIN
    IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'gateway_app') THEN
-      CREATE ROLE gateway_app LOGIN PASSWORD 'gateway_app_pw';
+      IF app_password IS NULL OR app_password = '' THEN
+         RAISE EXCEPTION 'Set app.rls_app_password before creating gateway_app';
+      END IF;
+      EXECUTE format('CREATE ROLE gateway_app LOGIN PASSWORD %L', app_password);
    END IF;
 END
 $$;

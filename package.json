@@ -11,5 +11,8 @@
   "license": "ISC",
   "dependencies": {
     "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "@neon/config": "^1.10.0"
   }
 }
