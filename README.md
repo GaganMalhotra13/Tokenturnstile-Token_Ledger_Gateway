@@ -43,7 +43,7 @@ flowchart TD
 
 Two things happen that most student projects skip entirely:
 
-1. **The database enforces the rule, not the application.** The `FOR UPDATE` lock and the `BEFORE INSERT` trigger both exist — the trigger is there specifically so that even a buggy application code path that skips the lock still can't cause overspend. This is tested: the first version of this had a real race condition, caught by the concurrency script, fixed by adding the lock.
+1. **The database enforces the rule, not the application.** A `BEFORE INSERT` trigger on `token_ledger` locks the department row, re-checks spend against the limit and updates the running total, so no caller — including buggy application code — can overspend. The gateway takes the same row lock itself, which turns out to be redundant for correctness. Measured, not assumed: with 40 simultaneous requests against a budget for 20, either lock alone admits exactly 20; removing both admits ~38. Reproduce it with `npm run lock-experiment` in `backend/`.
 2. **The frontend never polls.** Postgres's own `LISTEN`/`NOTIFY` mechanism pushes state changes out; the frontend just reacts.
 
 ## What's in each half

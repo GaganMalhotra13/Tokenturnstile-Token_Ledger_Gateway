@@ -35,9 +35,9 @@ they reference is already runnable in this project.
   (PRD §10). This is a Non-Goal, not an oversight.
 
 ### 4.2 Row-Level Locking (`FOR UPDATE`)
-- Explain how `SELECT ... FOR UPDATE` in
-  `src/services/gatewayService.js` prevents two concurrent requests
-  from reading the same stale `current_spend`.
+- Explain what a row lock does under READ COMMITTED, and insert the
+  output of `npm run lock-experiment`. Report that either lock alone is
+  enough and removing both lets ~38 of 40 through.
 - **[Insert]** The two-session blocking demo from
   `src/views/query-plans.ejs` section 3 — screenshot both psql
   sessions, one blocked on the other.
@@ -45,10 +45,9 @@ they reference is already runnable in this project.
 ### 4.3 BEFORE INSERT Trigger (your strongest section — spend the most pages here)
 - Full walkthrough of `enforce_budget_before_insert()` in
   `db/schema.sql`.
-- Explain defense-in-depth: why the check exists at both the
-  application layer (§4.2) and the database layer, and what class of
-  bug the trigger alone catches (an app code path that skips the
-  `FOR UPDATE` lock, or a raw `INSERT` run outside the gateway).
+- Explain why the trigger is the load-bearing enforcement point: it runs
+  for every insert into `token_ledger`, from the gateway, a script or raw
+  `psql`, and it carries its own row lock.
 - **[Insert]** A deliberately-triggered `budget_exceeded` /
   `token_budget_exceeded` exception, captured from logs or psql.
 

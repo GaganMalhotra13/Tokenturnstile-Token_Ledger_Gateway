@@ -127,10 +127,14 @@ BEGIN
         RETURN NEW;
     END IF;
 
-    -- Row lock here mirrors the application-level FOR UPDATE in
-    -- budgetService.js. Both exist deliberately: the app lock makes the
-    -- estimate-and-reserve step atomic against concurrent requests; the
-    -- trigger makes the rule true even if that app code path is skipped.
+    -- This row lock is what makes the check race-free: concurrent
+    -- reservations for one department queue on this row, so each one sees
+    -- the spend left behind by the previous one (READ COMMITTED re-reads
+    -- the row after the lock is granted). Measured: with the gateway's own
+    -- lock removed, 40 concurrent requests against a budget for 20 still
+    -- admitted exactly 20; with THIS lock removed as well, ~38 got in.
+    -- The gateway also locks the row (src/services/gatewayService.js); that
+    -- is redundant for correctness. Reproduce: `npm run lock-experiment`.
     SELECT current_spend, current_tokens_used, monthly_cost_limit, monthly_token_budget
       INTO v_current_spend, v_current_tokens, v_cost_limit, v_token_budget
       FROM departments

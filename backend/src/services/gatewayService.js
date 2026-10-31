@@ -31,11 +31,15 @@ async function handleRequest({ keyRow, promptLength }) {
   try {
     await client.query('BEGIN');
 
-    // Row lock: no other transaction can read/modify this department's
-    // budget row until we commit or roll back. This is what makes
-    // "check current_spend, then decide" safe under concurrency --
-    // without it, two simultaneous requests could both read the same
-    // pre-spend value and both be approved when only one should be.
+    // Take the department's row lock up front: concurrent requests for the
+    // same department queue here until we commit or roll back.
+    //
+    // Measured, not assumed (40 simultaneous requests, budget for 20; run
+    // `npm run lock-experiment`): the BEFORE INSERT trigger takes this same
+    // lock itself, so correctness does NOT depend on this line -- removing
+    // it alone still admitted exactly 20. Removing BOTH locks admitted ~38.
+    // It is kept as an explicit statement of intent, and so this transaction
+    // does not rely on a trigger's internals to be race-free.
     await client.query('SELECT * FROM departments WHERE department_id = $1 FOR UPDATE', [
       keyRow.department_id,
     ]);
