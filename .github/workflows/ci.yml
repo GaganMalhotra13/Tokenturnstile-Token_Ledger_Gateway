@@ -40,6 +40,7 @@ jobs:
       JWT_SECRET: ci-test-secret
       COMPANY_CODE: ci-company-code
       ADMIN_INVITE_CODE: ci-admin-invite-code
+      DEMO_ADMIN_PASSWORD: ci-demo-admin-password
 
     steps:
       - uses: actions/checkout@v4

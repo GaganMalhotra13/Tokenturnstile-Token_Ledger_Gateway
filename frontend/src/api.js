@@ -2,7 +2,9 @@
 // every function here hits an actual Express route backed by Postgres.
 // Set VITE_API_BASE_URL if the backend isn't on localhost:3000.
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000')
+  .trim()
+  .replace(/\/+$/, '');
 
 function authHeaders() {
   const token = getToken();
