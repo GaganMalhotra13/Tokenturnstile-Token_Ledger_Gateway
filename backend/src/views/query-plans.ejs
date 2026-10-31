@@ -1,0 +1,65 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Query plans</h1>
+  <p>Run these directly in psql against the seeded database and paste the output into the report's methodology chapter.</p>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>1. Partition pruning proof (FR-9)</h2></div>
+  <div class="panel-body" style="padding: 16px 18px;">
+    <p class="query-plan-note">A date-scoped query should only touch the day's partition, not the whole table. Look for "Partitions removed" or a single child scan in the plan.</p>
+    <pre class="code-block">EXPLAIN ANALYZE
+SELECT COUNT(*), status
+FROM api_request_logs
+WHERE created_at >= CURRENT_DATE - INTERVAL '1 day'
+  AND created_at &lt;  CURRENT_DATE
+GROUP BY status;</pre>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>2. Naive full-scan comparison (for the benchmark table)</h2></div>
+  <div class="panel-body" style="padding: 16px 18px;">
+    <p class="query-plan-note">Same shape of query but scoped to a single key across the whole table, mirroring what scripts/benchmarkRateCheck.js measures end-to-end.</p>
+    <pre class="code-block">EXPLAIN ANALYZE
+SELECT COUNT(*) FROM api_request_logs
+WHERE key_id = 1
+  AND created_at > now() - INTERVAL '60 seconds';</pre>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>3. Row locking under concurrency (FR-5)</h2></div>
+  <div class="panel-body" style="padding: 16px 18px;">
+    <p class="query-plan-note">Run in two separate psql sessions to observe session B blocking until session A commits/rolls back.</p>
+    <pre class="code-block">-- Session A
+BEGIN;
+SELECT * FROM departments WHERE department_id = 1 FOR UPDATE;
+-- (leave open)
+
+-- Session B -- will block until Session A commits or rolls back
+BEGIN;
+SELECT * FROM departments WHERE department_id = 1 FOR UPDATE;</pre>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>4. Detach a partition without locking active writes (FR-10)</h2></div>
+  <div class="panel-body" style="padding: 16px 18px;">
+    <p class="query-plan-note">Run outside a transaction block. Confirm concurrent inserts into the current day's partition are unaffected while this runs.</p>
+    <pre class="code-block">ALTER TABLE api_request_logs
+  DETACH PARTITION api_request_logs_2026_08_01 CONCURRENTLY;</pre>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header"><h2>5. Window function: rank departments by burn</h2></div>
+  <div class="panel-body" style="padding: 16px 18px;">
+    <pre class="code-block">SELECT name, current_spend, monthly_cost_limit, burn_pct, burn_rank
+FROM v_department_burn
+ORDER BY burn_rank;</pre>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,15 @@
+{
+  "name": "tokenturnstile",
+  "version": "1.0.0",
+  "description": "A real-time API gateway that enforces rate limits and department budgets **atomically inside PostgreSQL** — not in application code — verified correct under concurrent load, with row-level multi-tenant isolation and zero-polling real-time updates.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "jsonwebtoken": "^9.0.3"
+  }
+}

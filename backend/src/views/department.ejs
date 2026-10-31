@@ -1,0 +1,96 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1><%= department.name %></h1>
+  <p>Department ID <%= department.department_id %> · period starting <%= new Date(department.period_start).toLocaleDateString() %></p>
+</div>
+
+<div class="stat-strip">
+  <div class="stat">
+    <span class="value">$<%= Number(department.current_spend).toFixed(2) %></span>
+    <span class="label">Current spend</span>
+  </div>
+  <div class="stat">
+    <span class="value">$<%= Number(department.monthly_cost_limit).toFixed(2) %></span>
+    <span class="label">Cost limit</span>
+  </div>
+  <div class="stat">
+    <span class="value"><%= Number(department.current_tokens_used).toLocaleString() %></span>
+    <span class="label">Tokens used</span>
+  </div>
+  <div class="stat">
+    <span class="value"><%= Number(department.monthly_token_budget).toLocaleString() %></span>
+    <span class="label">Token budget</span>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>API keys</h2>
+  </div>
+  <div class="panel-body">
+    <table>
+      <thead><tr><th>Label</th><th>Tier</th><th>Status</th><th>Created</th></tr></thead>
+      <tbody>
+        <% keys.forEach(function(k) { %>
+          <tr>
+            <td><%= k.label %></td>
+            <td><%= k.tier %></td>
+            <td><%= k.revoked ? 'revoked' : 'active' %></td>
+            <td><%= new Date(k.created_at).toLocaleDateString() %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Running spend (window function)</h2>
+    <span class="meta">v_department_running_spend</span>
+  </div>
+  <div class="panel-body">
+    <% if (ledgerEntries.length === 0) { %>
+      <div class="empty-state">No ledger entries yet for this department.</div>
+    <% } else { %>
+      <table>
+        <thead><tr><th>Time</th><th class="num">Cost</th><th class="num">Running total</th></tr></thead>
+        <tbody>
+          <% ledgerEntries.forEach(function(l) { %>
+            <tr>
+              <td><%= new Date(l.created_at).toLocaleString() %></td>
+              <td class="num">$<%= Number(l.cost).toFixed(4) %></td>
+              <td class="num">$<%= Number(l.running_spend).toFixed(2) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Recent request log</h2>
+    <span class="meta">api_request_logs</span>
+  </div>
+  <div class="panel-body">
+    <table>
+      <thead><tr><th>Time</th><th>Status</th><th class="num">Est. tokens</th><th class="num">Actual tokens</th><th class="num">Latency</th></tr></thead>
+      <tbody>
+        <% logs.forEach(function(l) { %>
+          <tr>
+            <td><%= new Date(l.created_at).toLocaleString() %></td>
+            <td><span class="badge <%= l.status %>"><%= l.status %></span></td>
+            <td class="num"><%= l.tokens_estimated ?? '—' %></td>
+            <td class="num"><%= l.tokens_actual ?? '—' %></td>
+            <td class="num"><%= l.latency_ms ?? '—' %>ms</td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,285 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:            #211D18;
+  --surface:       #2A2520;
+  --raised:        #332C25;
+  --border:        #453C31;
+  --border-soft:   #3A3229;
+
+  --text:          #EFE8DC;
+  --text-muted:    #A89A87;
+  --text-faint:    #786C5C;
+
+  --accent:        #C0854E;
+  --accent-dim:    #8C6338;
+  --success:       #8DA079;
+  --success-bg:    #2E3327;
+  --danger:        #BC6151;
+  --danger-bg:     #3A2620;
+
+  --radius: 3px;
+  --font-ui: 'IBM Plex Sans', -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.sidebar-brand {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.sidebar-brand small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 3px;
+  font-weight: 400;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-nav a {
+  color: var(--text-muted);
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  font-size: 13.5px;
+}
+
+.sidebar-nav a:hover {
+  background: var(--raised);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sidebar-section-label {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 4px 0 -8px 10px;
+}
+
+.dept-list { display: flex; flex-direction: column; gap: 2px; }
+
+.dept-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-muted);
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  font-size: 13.5px;
+}
+
+.dept-list a:hover { background: var(--raised); color: var(--text); text-decoration: none; }
+
+.dept-burn-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* ---------- Main content ---------- */
+.main {
+  padding: 32px 40px;
+  max-width: 1100px;
+}
+
+.page-header {
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.page-header h1 {
+  margin: 0 0 4px 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.page-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ---------- Stat strip ---------- */
+.stat-strip {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat .value {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.stat .label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* ---------- Panels ---------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+}
+
+.panel-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.panel-header .meta {
+  font-size: 12px;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+.panel-body { padding: 4px 0; }
+
+/* ---------- Tables ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+thead th {
+  text-align: left;
+  padding: 9px 18px;
+  color: var(--text-faint);
+  font-weight: 500;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+tbody td {
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text);
+}
+
+tbody tr:last-child td { border-bottom: none; }
+
+td.num, th.num { font-family: var(--font-mono); text-align: right; }
+
+/* ---------- Status badges ---------- */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+
+.badge.allowed { background: var(--success-bg); color: var(--success); }
+.badge.blocked_rate, .badge.blocked_budget, .badge.error { background: var(--danger-bg); color: var(--danger); }
+
+/* ---------- Burn bar ---------- */
+.burn-bar-track {
+  width: 100%;
+  height: 5px;
+  background: var(--border-soft);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.burn-bar-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.burn-bar-fill.over { background: var(--danger); }
+
+/* ---------- Code / query blocks ---------- */
+pre.code-block {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  overflow-x: auto;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.query-plan-note {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  margin: 10px 0 14px 0;
+}
+
+.empty-state {
+  padding: 40px 18px;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: 13.5px;
+}

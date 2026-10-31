@@ -1,0 +1,117 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Overview</h1>
+  <p>Real-time budget burn and traffic across all departments.</p>
+</div>
+
+<% const totalReq = traffic.reduce((s, t) => s + Number(t.total), 0); %>
+<% const allowedRow = traffic.find(t => t.status === 'allowed'); %>
+<% const blockedCount = totalReq - (allowedRow ? Number(allowedRow.total) : 0); %>
+
+<div class="stat-strip">
+  <div class="stat">
+    <span class="value"><%= totalReq.toLocaleString() %></span>
+    <span class="label">Total requests logged</span>
+  </div>
+  <div class="stat">
+    <span class="value"><%= allowedRow ? Number(allowedRow.pct_of_total) : 0 %>%</span>
+    <span class="label">Allowed</span>
+  </div>
+  <div class="stat">
+    <span class="value"><%= blockedCount.toLocaleString() %></span>
+    <span class="label">Blocked (rate or budget)</span>
+  </div>
+  <div class="stat">
+    <span class="value"><%= departments.length %></span>
+    <span class="label">Departments tracked</span>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Budget burn by department</h2>
+    <span class="meta">v_department_burn</span>
+  </div>
+  <div class="panel-body">
+    <table>
+      <thead>
+        <tr>
+          <th>Department</th>
+          <th>Burn</th>
+          <th class="num">% of limit</th>
+          <th class="num">Spend</th>
+          <th class="num">Limit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% departments.forEach(function(d) { %>
+          <tr>
+            <td><a href="/departments/<%= d.department_id %>"><%= d.name %></a></td>
+            <td style="width: 160px;">
+              <div class="burn-bar-track">
+                <div class="burn-bar-fill <%= d.over_threshold ? 'over' : '' %>" style="width: <%= Math.min(d.burn_pct || 0, 100) %>%"></div>
+              </div>
+            </td>
+            <td class="num"><%= d.burn_pct %>%</td>
+            <td class="num">$<%= Number(d.current_spend).toFixed(2) %></td>
+            <td class="num">$<%= Number(d.monthly_cost_limit).toFixed(2) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Blocked vs. allowed ratio</h2>
+    <span class="meta">v_traffic_summary</span>
+  </div>
+  <div class="panel-body">
+    <table>
+      <thead>
+        <tr><th>Status</th><th class="num">Count</th><th class="num">% of total</th></tr>
+      </thead>
+      <tbody>
+        <% traffic.forEach(function(t) { %>
+          <tr>
+            <td><span class="badge <%= t.status %>"><%= t.status %></span></td>
+            <td class="num"><%= Number(t.total).toLocaleString() %></td>
+            <td class="num"><%= t.pct_of_total %>%</td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h2>Requests per minute (last 24h, most recent buckets)</h2>
+    <span class="meta">last 20 buckets</span>
+  </div>
+  <div class="panel-body">
+    <% if (requestsPerMinute.length === 0) { %>
+      <div class="empty-state">No requests logged in the last 24 hours.</div>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr><th>Minute</th><th class="num">Total</th><th class="num">Allowed</th><th class="num">Blocked</th></tr>
+        </thead>
+        <tbody>
+          <% requestsPerMinute.forEach(function(r) { %>
+            <tr>
+              <td><%= new Date(r.minute_bucket).toLocaleString() %></td>
+              <td class="num"><%= r.request_count %></td>
+              <td class="num"><%= r.allowed_count %></td>
+              <td class="num"><%= r.blocked_count %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

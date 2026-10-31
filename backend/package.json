@@ -1,0 +1,26 @@
+{
+  "name": "tokenturnstile-backend",
+  "version": "1.0.0",
+  "description": "DBMS-centric real-time gateway enforcing per-key rate limits and per-department budget limits, backed by PostgreSQL (row locking, triggers, range partitioning, window functions).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node db/seed.js",
+    "test": "node --test",
+    "concurrency-test": "node scripts/concurrencyTest.js",
+    "benchmark": "node scripts/benchmarkRateCheck.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
