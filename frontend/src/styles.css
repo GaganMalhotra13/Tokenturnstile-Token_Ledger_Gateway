@@ -48,7 +48,7 @@ img { max-width: 100%; }
 /* ---------- Landing ---------- */
 .landing-header { max-width: 1120px; margin: 0 auto; padding: 24px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .landing-brand { display: flex; align-items: center; gap: 10px; }
-.brand-mark { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-dark); display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-weight: 700; font-size: 12px; color: #fff; flex-shrink: 0; }
+.brand-mark { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
 .landing-brand .name { font-family: var(--font-head); font-weight: 700; font-size: 15px; color: var(--text); }
 .landing-header-actions { display: flex; gap: 10px; }
 

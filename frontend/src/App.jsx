@@ -590,7 +590,7 @@ export default function App() {
         <div>
           <div className="landing-header">
             <div className="landing-brand">
-              <div className="brand-mark">TT</div>
+              <img className="brand-mark" src="/logo.png" alt="" />
               <span className="name">TokenTurnstile</span>
             </div>
             <div className="landing-header-actions">
@@ -780,7 +780,7 @@ export default function App() {
           <div className="post-topbar">
             <div className="post-topbar-inner">
               <div className="landing-brand">
-                <div className="brand-mark">TT</div>
+                <img className="brand-mark" src="/logo.png" alt="" />
                 <span className="name">TokenTurnstile</span>
               </div>
               <button className="btn ghost" onClick={logOut}><LogOut size={14} /> Log out</button>
@@ -832,7 +832,7 @@ export default function App() {
           <div className="post-topbar">
             <div className="post-topbar-inner">
               <div className="landing-brand">
-                <div className="brand-mark">TT</div>
+                <img className="brand-mark" src="/logo.png" alt="" />
                 <span className="name">TokenTurnstile</span>
               </div>
               <button className="btn ghost" onClick={logOut}><LogOut size={14} /> Log out</button>
@@ -952,7 +952,7 @@ export default function App() {
           <header className="topbar">
             <div className="topbar-inner">
               <div className="brand" onClick={() => setView('hero')}>
-                <div className="brand-mark">TT</div>
+                <img className="brand-mark" src="/logo.png" alt="" />
                 <div className="brand-text">
                   <span className="name">TokenTurnstile</span>
                   <span className="tagline">Real-Time Rate & Budget Gate</span>

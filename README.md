@@ -2,10 +2,7 @@
 
 A real-time API gateway that enforces rate limits and department budgets **atomically inside PostgreSQL** — not in application code — verified correct under concurrent load, with row-level multi-tenant isolation and zero-polling real-time updates.
 
-**[Live demo →](#)** *(add your Render/Vercel links here once deployed — see `DEPLOY.md`)*
-
-[![CI](https://github.com/<you>/tokenturnstile/actions/workflows/ci.yml/badge.svg)](https://github.com/<you>/tokenturnstile/actions/workflows/ci.yml)
-
+https://github.com/GaganMalhotra13/Tokenturnstile-Token_Ledger_Gateway
 ---
 
 ## Proof, not claims
