@@ -89,15 +89,6 @@ Or **sign up as a new member** of any department — you'll get your own real AP
 
 Full setup details, environment variable reference, and deployment instructions: `backend/README.md` and `frontend/README.md`.
 
-## Honest limitations
-
-Stated here rather than discovered by someone else:
-
-- No real LLM API calls are made — costs/tokens are simulated, avoiding real billing risk in a demo project
-- Sliding-window rate limiter state is in-memory and resets on process restart
-- The main gateway connection uses the table-owning role (which bypasses RLS by design); RLS is proven via dedicated demo endpoints, not yet the connection every code path uses
-- Single Postgres instance — no horizontal scaling or distributed rate limiting
-- Role separation (System Admin vs. member) is enforced in the frontend UI, not yet on the backend routes themselves — the admin CRUD endpoints (`/api/v1/departments`, key management) don't currently check the caller's JWT role, so a member's token could technically call them directly. Stated here rather than hidden.
 
 ## Maintained by
 
